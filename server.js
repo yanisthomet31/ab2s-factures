@@ -71,6 +71,16 @@ async function initDB() {
       ('Samar', 'samar', '$2b$10$DMfwVaWZ6lCwaCiriNbmP.8H8Fz6RNaSncTV3ar7NLPfleNLUYQaO')
     ON CONFLICT (username) DO NOTHING;
   `);
+
+  // Migrations ponctuelles : chacune ne s'exécute qu'une seule fois (mémorisée dans la table migrations)
+  await query(`CREATE TABLE IF NOT EXISTS migrations (nom TEXT PRIMARY KEY, appliquee_le TIMESTAMP DEFAULT NOW())`);
+  const once = async (nom, fn) => {
+    const { rowCount } = await query('INSERT INTO migrations (nom) VALUES ($1) ON CONFLICT DO NOTHING', [nom]);
+    if (rowCount) { await fn(); console.log(`🔧 Migration appliquée : ${nom}`); }
+  };
+  // Réinitialisation du mot de passe d'Abder (demandée par Yanis) : même mot de passe que sur la base clients
+  await once('reset-mdp-abder-2026-12', () =>
+    query("UPDATE factures_users SET password_hash=$1 WHERE username='abder'", ['$2b$10$gr.RYozYXJPBcx2uhMLl7uLfJ0u/1psj8YgANE/utfO5tq0JyYQiy']));
   console.log('✅ Base de données initialisée');
 }
 
