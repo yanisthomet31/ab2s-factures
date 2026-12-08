@@ -81,6 +81,10 @@ async function initDB() {
   // Réinitialisation du mot de passe d'Abder (demandée par Yanis) : même mot de passe que sur la base clients
   await once('reset-mdp-abder-2026-12', () =>
     query("UPDATE factures_users SET password_hash=$1 WHERE username='abder'", ['$2b$10$gr.RYozYXJPBcx2uhMLl7uLfJ0u/1psj8YgANE/utfO5tq0JyYQiy']));
+  // Création du compte de Menel (demandée par Yanis)
+  await once('compte-menel-2026-12', () =>
+    query("INSERT INTO factures_users (nom, username, password_hash) VALUES ('Menel', 'menel', $1) ON CONFLICT (username) DO NOTHING",
+      ['$2b$10$IYgLNCaJK.vNcoIl30j2EOnHOlnyW.zXMN24NLyCIUW1h/dBDQ43a']));
   console.log('✅ Base de données initialisée');
 }
 
